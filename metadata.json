@@ -1,0 +1,6 @@
+{
+  "name": "Grupo Consecuencia",
+  "description": "Sitio web oficial de Grupo Consecuencia, banda de música tropical uruguaya y cumbia contemporánea de Maldonado, Uruguay. Próximos shows, integrantes, galería, música y contrataciones.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
