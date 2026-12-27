@@ -2,7 +2,6 @@ import { ArrowRight, Calendar, MapPin, Navigation, Ticket } from 'lucide-react';
 import type { PageId, SiteConfig } from '../../types/site';
 import { construirEmbedGoogleMaps, construirUrlComoLlegar } from '../../utils/siteLogic';
 import { WindowBand } from '../WindowBand';
-import { REAL_MEDIA } from '../../data/bandData';
 
 interface NextShowPageProps {
   config: SiteConfig;
@@ -25,7 +24,7 @@ export function NextShowPage({ config, onNavigate }: NextShowPageProps) {
 
   return (
     <div className="min-h-[calc(100svh-72px)] bg-[#0E0E10] animate-page-enter">
-      <WindowBand bgImage={REAL_MEDIA.liveVocalsSide} bgPosition="center 25%" className="pt-24 pb-12 md:pt-32 md:pb-16">
+      <WindowBand priority bgImage={config.backgrounds.nextShowHeader} bgPosition="center 25%" className="pt-24 pb-12 md:pt-32 md:pb-16">
         <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-5 md:px-8">
           <div className="max-w-2xl">
             <h1 className="font-serif text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-[#F5F4F0] text-balance">

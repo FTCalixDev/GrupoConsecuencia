@@ -5,6 +5,8 @@ interface WindowBandProps {
   bgImage?: string | null;
   /** Encuadre de la imagen dentro de la ventana */
   bgPosition?: string;
+  /** Cargar con prioridad alta cuando está arriba del pliegue */
+  priority?: boolean;
   children: ReactNode;
   className?: string;
   id?: string;
@@ -19,6 +21,7 @@ interface WindowBandProps {
 export function WindowBand({
   bgImage = null,
   bgPosition = 'center',
+  priority = false,
   children,
   className = '',
   id,
@@ -38,6 +41,8 @@ export function WindowBand({
               src={bgImage}
               alt=""
               aria-hidden="true"
+              loading={priority ? 'eager' : 'lazy'}
+              decoding="async"
               className="h-full w-full object-cover"
               style={{ objectPosition: bgPosition }}
             />

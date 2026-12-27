@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Facebook, Instagram, X, Youtube } from 'lucide-react';
 import type { SiteConfig } from '../../types/site';
-import { LIVE_GALLERY, REAL_MEDIA, YOUTUBE_SLOTS } from '../../data/bandData';
+import { YOUTUBE_SLOTS } from '../../data/bandData';
 import { ImagePlaceholder } from '../ImagePlaceholder';
 import { WindowBand } from '../WindowBand';
 
@@ -10,8 +10,8 @@ interface MusicPageProps {
 }
 
 export function MusicPage({ config }: MusicPageProps) {
-  const { contact } = config;
-  const realPhotos = LIVE_GALLERY.filter((item) => item.src !== null);
+  const { contact, gallery } = config;
+  const realPhotos = gallery.filter((item) => item.src !== null);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
   useEffect(() => {
@@ -27,7 +27,7 @@ export function MusicPage({ config }: MusicPageProps) {
 
   return (
     <div className="min-h-[calc(100svh-72px)] bg-[#0E0E10] animate-page-enter">
-      <WindowBand bgImage={REAL_MEDIA.stageFourMembers} bgPosition="center 32%" className="pt-24 pb-12 md:pt-32 md:pb-16">
+      <WindowBand priority bgImage={config.backgrounds.musicHeader} bgPosition="center 32%" className="pt-24 pb-12 md:pt-32 md:pb-16">
         <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-5 md:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="max-w-2xl">
@@ -90,7 +90,7 @@ export function MusicPage({ config }: MusicPageProps) {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {LIVE_GALLERY.map((item) => {
+            {gallery.map((item) => {
               if (!item.src) {
                 return (
                   <div key={item.id} className="card-editorial overflow-hidden rounded-2xl">
@@ -113,6 +113,7 @@ export function MusicPage({ config }: MusicPageProps) {
                       src={item.src}
                       alt={item.alt}
                       loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
                     />
                   </div>

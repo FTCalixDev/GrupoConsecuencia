@@ -1,5 +1,5 @@
-import type { BandMember, PageId, SiteConfig } from '../types/site';
-import { BAND_MEMBERS } from '../data/bandData';
+import type { BandMember, GalleryItem, PageId, SiteConfig } from '../types/site';
+import { BAND_MEMBERS, LIVE_GALLERY, REAL_MEDIA } from '../data/bandData';
 
 export const STORAGE_KEY = 'grupo_consecuencia_admin_v2';
 export const ADMIN_PASS_DEFAULT = 'consecuencia2026';
@@ -24,6 +24,22 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     enabled: true,
     mode: 'concert',
     bookingText: 'Fechas disponibles para contrataciones · Todo Uruguay',
+    headlinePrefix: 'Música tropical y cumbia en',
+    headlineHighlight: 'Maldonado.',
+    subtitle:
+      'Grupo Consecuencia. Show en vivo para bailes, festivales y eventos privados en todo Uruguay.',
+  },
+  band: {
+    bio: 'Grupo Consecuencia reúne a músicos en vivo con una propuesta bailable pensada para bailes, casamientos, festivales y eventos privados en todo Uruguay. Dos voces al frente, base sólida de teclado y bajo, y doble percusión para sostener el ritmo de principio a fin.',
+    groupPhoto: REAL_MEDIA.bandGroupPhoto,
+  },
+  backgrounds: {
+    homeNextShow: REAL_MEDIA.stageFourMembers,
+    homeBooking: REAL_MEDIA.liveVocalsKeys,
+    nextShowHeader: REAL_MEDIA.liveVocalsSide,
+    bandHeader: REAL_MEDIA.backstageTrio,
+    musicHeader: REAL_MEDIA.stageFourMembers,
+    bookingHeader: REAL_MEDIA.liveVocalsKeys,
   },
   nextConcert: {
     title: 'Show en vivo en Maldonado',
@@ -47,8 +63,11 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     instagram: 'https://www.instagram.com/consecuenciaoficialok/',
     youtube: 'https://www.youtube.com/@GrupoCONSECUENCIAMaldonado',
     facebook: 'https://www.facebook.com/grupoconsecuenciamaldonado/',
+    bookingNotice:
+      'Este contacto es exclusivo para contrataciones de eventos y shows en vivo. No se realizan reservas ni venta de entradas por esta vía.',
   },
   members: BAND_MEMBERS.map((member) => ({ ...member })),
+  gallery: LIVE_GALLERY.map((item) => ({ ...item })),
 };
 
 export function parsePageFromHash(hash: string): PageId {
@@ -71,7 +90,13 @@ export function sanitizarImagenUrl(url: unknown): string | null {
   if (typeof url !== 'string') return null;
   const clean = url.trim();
   if (!clean) return null;
-  if (/^https?:\/\//i.test(clean) || /^\/(?!\/)/.test(clean)) return clean;
+  if (
+    /^https?:\/\//i.test(clean) ||
+    /^\/(?!\/)/.test(clean) ||
+    /^data:image\/(?:webp|jpeg|jpg|png);base64,/i.test(clean)
+  ) {
+    return clean;
+  }
   return null;
 }
 
@@ -109,6 +134,31 @@ function normalizarIntegrantes(raw: unknown): BandMember[] {
   return normalized.length > 0
     ? normalized
     : DEFAULT_SITE_CONFIG.members.map((m) => ({ ...m }));
+}
+
+function normalizarGaleria(raw: unknown): GalleryItem[] {
+  if (!Array.isArray(raw) || raw.length === 0) {
+    return DEFAULT_SITE_CONFIG.gallery.map((g) => ({ ...g }));
+  }
+
+  const normalized = raw
+    .filter((item): item is Record<string, unknown> => !!item && typeof item === 'object')
+    .map((item, idx) => ({
+      id: String(item.id ?? '').trim() || `foto-${idx + 1}`,
+      src: sanitizarImagenUrl(item.src),
+      alt: String(item.alt ?? '').trim() || 'Fotografía de Grupo Consecuencia',
+      caption: String(item.caption ?? '').trim() || 'Show en vivo',
+    }));
+
+  return normalized.length > 0
+    ? normalized
+    : DEFAULT_SITE_CONFIG.gallery.map((g) => ({ ...g }));
+}
+
+function normalizarFondo(val: unknown, fallback: string | null): string | null {
+  if (val === undefined) return fallback;
+  if (val === null || val === '') return null;
+  return sanitizarImagenUrl(val);
 }
 
 export function normalizarNumeroWa(raw: string | undefined): string {
@@ -178,6 +228,21 @@ export function mergeConDefecto(raw: unknown): SiteConfig {
       enabled: typeof src.hero?.enabled === 'boolean' ? src.hero.enabled : d.hero.enabled,
       mode: src.hero?.mode === 'booking' ? 'booking' : 'concert',
       bookingText: String(src.hero?.bookingText || d.hero.bookingText).trim(),
+      headlinePrefix: String(src.hero?.headlinePrefix || d.hero.headlinePrefix).trim(),
+      headlineHighlight: String(src.hero?.headlineHighlight || d.hero.headlineHighlight).trim(),
+      subtitle: String(src.hero?.subtitle || d.hero.subtitle).trim(),
+    },
+    band: {
+      bio: String(src.band?.bio || d.band.bio).trim(),
+      groupPhoto: normalizarFondo(src.band?.groupPhoto, d.band.groupPhoto),
+    },
+    backgrounds: {
+      homeNextShow: normalizarFondo(src.backgrounds?.homeNextShow, d.backgrounds.homeNextShow),
+      homeBooking: normalizarFondo(src.backgrounds?.homeBooking, d.backgrounds.homeBooking),
+      nextShowHeader: normalizarFondo(src.backgrounds?.nextShowHeader, d.backgrounds.nextShowHeader),
+      bandHeader: normalizarFondo(src.backgrounds?.bandHeader, d.backgrounds.bandHeader),
+      musicHeader: normalizarFondo(src.backgrounds?.musicHeader, d.backgrounds.musicHeader),
+      bookingHeader: normalizarFondo(src.backgrounds?.bookingHeader, d.backgrounds.bookingHeader),
     },
     nextConcert: {
       title: String(src.nextConcert?.title || d.nextConcert.title).trim(),
@@ -192,7 +257,7 @@ export function mergeConDefecto(raw: unknown): SiteConfig {
     },
     upcomingShows:
       Array.isArray(src.upcomingShows) && src.upcomingShows.length > 0
-        ? src.upcomingShows.slice(0, 3).map((item, idx) => ({
+        ? src.upcomingShows.slice(0, 12).map((item, idx) => ({
             date: String(item?.date ?? d.upcomingShows[idx]?.date ?? '').trim(),
             venue: String(item?.venue ?? d.upcomingShows[idx]?.venue ?? '').trim(),
             city: String(item?.city ?? d.upcomingShows[idx]?.city ?? '').trim(),
@@ -205,8 +270,10 @@ export function mergeConDefecto(raw: unknown): SiteConfig {
       instagram: sanitizarUrl(src.contact?.instagram, d.contact.instagram),
       youtube: sanitizarUrl(src.contact?.youtube, d.contact.youtube),
       facebook: sanitizarUrl(src.contact?.facebook, d.contact.facebook),
+      bookingNotice: String(src.contact?.bookingNotice || d.contact.bookingNotice).trim(),
     },
     members: normalizarIntegrantes(src.members),
+    gallery: normalizarGaleria(src.gallery),
   };
 }
 
@@ -240,7 +307,9 @@ export async function guardarDatosAdmin(data: SiteConfig): Promise<SiteConfig> {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
   } catch {
-    // Storage lleno o no disponible
+    throw new Error(
+      'No alcanzó el espacio local del navegador para todas las imágenes. Quitá alguna foto o usá imágenes más livianas.'
+    );
   }
 
   if (KV_API_ENDPOINT) {

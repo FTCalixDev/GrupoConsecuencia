@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -18,26 +18,76 @@ interface HomePageProps {
   onNavigate: (page: PageId) => void;
 }
 
+function getPreferredHeroVideo(): string {
+  if (typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches) {
+    return REAL_MEDIA.heroVideoMobile;
+  }
+  return REAL_MEDIA.heroVideo;
+}
+
 export function HomePage({ config, onNavigate }: HomePageProps) {
   const { hero, nextConcert, contact } = config;
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [videoSrc, setVideoSrc] = useState<string>(getPreferredHeroVideo);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 768px)');
+    const sync = () => {
+      setVideoSrc(mq.matches ? REAL_MEDIA.heroVideoMobile : REAL_MEDIA.heroVideo);
+    };
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
-    const applyRate = () => {
+    // Forzar propiedades DOM de silencio/inline para autoplay confiable en iOS Safari y Android Chrome
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', 'true');
+
+    const applyRateAndPlay = () => {
+      video.playbackRate = 0.75;
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // Si el navegador bloquea autoplay (ej. ahorro de batería), se reintenta al primer toque
+        });
+      }
+    };
+
+    const resumeOnFirstInteraction = () => {
+      if (video.paused) {
+        video.muted = true;
+        video.play().catch(() => {});
+      }
+    };
+
+    const handlePlay = () => {
       video.playbackRate = 0.75;
     };
 
-    applyRate();
-    video.addEventListener('loadedmetadata', applyRate);
-    video.addEventListener('play', applyRate);
+    applyRateAndPlay();
+    video.addEventListener('loadedmetadata', applyRateAndPlay);
+    video.addEventListener('canplay', applyRateAndPlay);
+    video.addEventListener('play', handlePlay);
+    window.addEventListener('touchstart', resumeOnFirstInteraction, { once: true, passive: true });
+    window.addEventListener('click', resumeOnFirstInteraction, { once: true, passive: true });
+
     return () => {
-      video.removeEventListener('loadedmetadata', applyRate);
-      video.removeEventListener('play', applyRate);
+      video.removeEventListener('loadedmetadata', applyRateAndPlay);
+      video.removeEventListener('canplay', applyRateAndPlay);
+      video.removeEventListener('play', handlePlay);
+      window.removeEventListener('touchstart', resumeOnFirstInteraction);
+      window.removeEventListener('click', resumeOnFirstInteraction);
     };
-  }, []);
+  }, [videoSrc]);
 
   const pillText =
     hero.mode === 'booking'
@@ -49,37 +99,39 @@ export function HomePage({ config, onNavigate }: HomePageProps) {
   return (
     <div className="bg-[#0E0E10]">
       {/* ================================================================= */}
-      {/* HERO CON VIDEO FIJO (SIN PARALLAX NI TRANSFORMACIONES)            */}
+      {/* HERO CON VIDEO FIJO (OPTIMIZADO Y SIN PARALLAX)                   */}
       {/* ================================================================= */}
       <section
         aria-label="Inicio"
-        className="relative z-20 min-h-[100svh] w-full flex items-end md:items-center overflow-hidden bg-[#18181B] pt-20 pb-14 md:pt-24 md:pb-16"
+        className="relative z-20 min-h-[100svh] w-full flex items-center overflow-hidden bg-[#18181B] pt-20 pb-24 md:pt-24 md:pb-16"
       >
         {/* Video completamente quieto y anclado dentro del contenedor del Hero */}
         <div className="absolute inset-0 z-0 bg-[#18181B]">
           <video
+            key={videoSrc}
             ref={videoRef}
             autoPlay
             muted
             loop
             playsInline
             preload="auto"
+            poster={REAL_MEDIA.heroPoster}
             className="absolute inset-0 h-full w-full object-cover object-center"
-            src={REAL_MEDIA.heroVideo}
+            src={videoSrc}
           />
-          <div className="pointer-events-none absolute inset-0 bg-black/35" />
+          <div className="pointer-events-none absolute inset-0 bg-black/40" />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0E0E10]/78 via-[#0E0E10]/32 to-transparent" />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E0E10] via-transparent to-[#0E0E10]/30" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E0E10] via-transparent to-[#0E0E10]/35" />
         </div>
 
-        {/* Globos de cristal oscuro alineados a la izquierda */}
+        {/* Globos de cristal oscuro: centrados en celular, alineados a la izquierda en escritorio */}
         <div className="relative z-10 mx-auto w-full max-w-[1240px] px-4 sm:px-5 md:px-8">
-          <div className="flex max-w-2xl flex-col items-start gap-3.5 sm:gap-4">
+          <div className="mx-auto md:mx-0 flex max-w-2xl flex-col items-center text-center md:items-start md:text-left gap-3 sm:gap-4">
             {hero.enabled && (
               <button
                 type="button"
                 onClick={() => onNavigate(pillTarget)}
-                className="glass-card inline-flex max-w-full items-center gap-2.5 rounded-2xl px-4 py-2.5 text-left text-xs sm:text-sm font-medium text-[#F5F4F0] transition-colors hover:border-[#C8A96A]/60 cursor-pointer"
+                className="glass-card inline-flex max-w-full items-center justify-center md:justify-start gap-2.5 rounded-2xl px-4 py-2.5 text-center md:text-left text-xs sm:text-sm font-medium text-[#F5F4F0] transition-colors hover:border-[#C8A96A]/60 cursor-pointer"
               >
                 <Calendar className="h-4 w-4 shrink-0 text-[#C8A96A]" aria-hidden="true" />
                 <span className="leading-snug tabular-nums">{pillText}</span>
@@ -87,20 +139,20 @@ export function HomePage({ config, onNavigate }: HomePageProps) {
               </button>
             )}
 
-            <div className="glass-card w-full rounded-2xl p-6 sm:p-8 md:p-10">
-              <h1 className="font-serif text-[clamp(2.1rem,5vw,4rem)] font-semibold leading-[1.08] tracking-[-0.02em] text-[#F5F4F0] text-balance">
-                Música tropical y cumbia en{' '}
-                <span className="italic font-medium text-[#C8A96A]">Maldonado.</span>
+            <div className="glass-card w-full rounded-2xl px-5 py-6 sm:p-8 md:p-10">
+              <h1 className="font-serif text-[clamp(2rem,5vw,4rem)] font-semibold leading-[1.08] tracking-[-0.02em] text-[#F5F4F0] text-balance">
+                {hero.headlinePrefix}{' '}
+                <span className="italic font-medium text-[#C8A96A]">{hero.headlineHighlight}</span>
               </h1>
             </div>
 
-            <div className="glass-card max-w-xl rounded-2xl px-6 py-4 sm:px-7 sm:py-5">
+            <div className="glass-card w-full max-w-xl rounded-2xl px-5 py-4 sm:px-7 sm:py-5">
               <p className="text-[15px] sm:text-base leading-relaxed text-[#E7E5E0] text-pretty">
-                Grupo Consecuencia. Show en vivo para bailes, festivales y eventos privados en todo Uruguay.
+                {hero.subtitle}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-1 w-full">
               <button
                 type="button"
                 onClick={() => onNavigate('proximo-show')}
@@ -177,7 +229,7 @@ export function HomePage({ config, onNavigate }: HomePageProps) {
       {/* ================================================================= */}
       {/* BLOQUE 2: TARJETA DESTACADA DE PRÓXIMO SHOW (EFECTO VENTANA)      */}
       {/* ================================================================= */}
-      <WindowBand bgImage={REAL_MEDIA.stageFourMembers} bgPosition="center 22%" className="py-20 md:py-28">
+      <WindowBand bgImage={config.backgrounds.homeNextShow} bgPosition="center 22%" className="py-20 md:py-28">
         <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-5 md:px-8">
           <div className="glass-card rounded-2xl p-6 sm:p-8 md:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div className="space-y-3 max-w-2xl">
@@ -303,7 +355,7 @@ export function HomePage({ config, onNavigate }: HomePageProps) {
       {/* ================================================================= */}
       {/* BLOQUE 4: BANNER DE CIERRE PARA CONTRATACIONES (EFECTO VENTANA)   */}
       {/* ================================================================= */}
-      <WindowBand bgImage={REAL_MEDIA.liveVocalsKeys} bgPosition="center 28%" className="py-20 md:py-28">
+      <WindowBand bgImage={config.backgrounds.homeBooking} bgPosition="center 28%" className="py-20 md:py-28">
         <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-5 md:px-8">
           <div className="glass-card rounded-2xl border-[#C8A96A]/40 p-7 sm:p-10 md:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div className="max-w-2xl">

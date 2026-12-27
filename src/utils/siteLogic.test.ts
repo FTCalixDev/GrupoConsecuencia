@@ -79,27 +79,46 @@ test('mergeConDefecto handles partial or corrupted state safely', () => {
   assert.equal(merged.members.length, 6);
 });
 
-test('sanitizarImagenUrl allows relative /assets and https URLs and rejects unsafe schemes', () => {
+test('sanitizarImagenUrl allows relative /assets, https, and safe base64 image uploads while rejecting unsafe schemes', () => {
   assert.equal(sanitizarImagenUrl('/assets/aistudio/foto.png'), '/assets/aistudio/foto.png');
   assert.equal(sanitizarImagenUrl('https://cdn.ejemplo.uy/foto.jpg'), 'https://cdn.ejemplo.uy/foto.jpg');
+  assert.equal(
+    sanitizarImagenUrl('data:image/webp;base64,UklGRh4AAABXRUJQVlA4'),
+    'data:image/webp;base64,UklGRh4AAABXRUJQVlA4'
+  );
+  assert.equal(sanitizarImagenUrl('data:image/svg+xml;base64,PHN2Zz4='), null);
+  assert.equal(sanitizarImagenUrl('data:text/html;base64,PGh0bWw+'), null);
   assert.equal(sanitizarImagenUrl('   '), null);
   assert.equal(sanitizarImagenUrl(null), null);
   assert.equal(sanitizarImagenUrl('javascript:alert(1)'), null);
   assert.equal(sanitizarImagenUrl('//evil.com/x.png'), null);
 });
 
-test('mergeConDefecto preserves edited members and falls back to 6 defaults when empty', () => {
+test('mergeConDefecto preserves edited members, hero texts, backgrounds, and gallery safely', () => {
   const custom = mergeConDefecto({
+    hero: { headlinePrefix: 'Cumbia en vivo en', headlineHighlight: 'Uruguay.', subtitle: 'Show completo' },
+    band: { bio: 'Bio editada', groupPhoto: null },
+    backgrounds: { homeNextShow: null },
     members: [
       { id: 'm1', name: 'Patricia Pérez', role: 'Vocalista', description: 'Voz líder', imageUrl: 'https://x.uy/p.jpg' },
       { id: 'm2', name: 'Nuevo', role: 'Guitarra', description: 'Arreglos', imageUrl: '' },
     ],
+    gallery: [{ id: 'g1', src: 'data:image/webp;base64,AAAA', alt: 'Vivo', caption: 'Maldonado' }],
   });
+  assert.equal(custom.hero.headlinePrefix, 'Cumbia en vivo en');
+  assert.equal(custom.hero.headlineHighlight, 'Uruguay.');
+  assert.equal(custom.band.bio, 'Bio editada');
+  assert.equal(custom.band.groupPhoto, null);
+  assert.equal(custom.backgrounds.homeNextShow, null);
+  assert.equal(custom.backgrounds.homeBooking, DEFAULT_SITE_CONFIG.backgrounds.homeBooking);
   assert.equal(custom.members.length, 2);
   assert.equal(custom.members[0].imageUrl, 'https://x.uy/p.jpg');
   assert.equal(custom.members[1].imageUrl, null);
+  assert.equal(custom.gallery.length, 1);
+  assert.equal(custom.gallery[0].src, 'data:image/webp;base64,AAAA');
 
-  const empty = mergeConDefecto({ members: [] });
+  const empty = mergeConDefecto({ members: [], gallery: [] });
   assert.equal(empty.members.length, 6);
   assert.equal(empty.members[0].name, 'Patricia Pérez');
+  assert.equal(empty.gallery.length, DEFAULT_SITE_CONFIG.gallery.length);
 });

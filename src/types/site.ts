@@ -9,6 +9,23 @@ export interface HeroConfig {
   enabled: boolean;
   mode: 'concert' | 'booking';
   bookingText: string;
+  headlinePrefix: string;
+  headlineHighlight: string;
+  subtitle: string;
+}
+
+export interface BandInfo {
+  bio: string;
+  groupPhoto: string | null;
+}
+
+export interface BackgroundImages {
+  homeNextShow: string | null;
+  homeBooking: string | null;
+  nextShowHeader: string | null;
+  bandHeader: string | null;
+  musicHeader: string | null;
+  bookingHeader: string | null;
 }
 
 export interface NextConcertInfo {
@@ -36,6 +53,7 @@ export interface ContactInfo {
   instagram: string;
   youtube: string;
   facebook: string;
+  bookingNotice: string;
 }
 
 export interface BandMember {
@@ -47,17 +65,20 @@ export interface BandMember {
   imageUrl: string | null;
 }
 
-export interface SiteConfig {
-  hero: HeroConfig;
-  nextConcert: NextConcertInfo;
-  upcomingShows: UpcomingShow[];
-  contact: ContactInfo;
-  members: BandMember[];
-}
-
 export interface GalleryItem {
   id: string;
   src: string | null;
   alt: string;
   caption: string;
+}
+
+export interface SiteConfig {
+  hero: HeroConfig;
+  band: BandInfo;
+  backgrounds: BackgroundImages;
+  nextConcert: NextConcertInfo;
+  upcomingShows: UpcomingShow[];
+  contact: ContactInfo;
+  members: BandMember[];
+  gallery: GalleryItem[];
 }

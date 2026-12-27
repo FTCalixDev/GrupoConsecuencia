@@ -1,5 +1,5 @@
 import type { SiteConfig } from '../../types/site';
-import { REAL_MEDIA } from '../../data/bandData';
+import { ImagePlaceholder } from '../ImagePlaceholder';
 import { MembersCarousel } from '../MembersCarousel';
 import { WindowBand } from '../WindowBand';
 
@@ -10,7 +10,7 @@ interface BandPageProps {
 export function BandPage({ config }: BandPageProps) {
   return (
     <div className="min-h-[calc(100svh-72px)] bg-[#0E0E10] animate-page-enter">
-      <WindowBand bgImage={REAL_MEDIA.backstageTrio} bgPosition="center 10%" className="pt-24 pb-12 md:pt-32 md:pb-16">
+      <WindowBand priority bgImage={config.backgrounds.bandHeader} bgPosition="center 10%" className="pt-24 pb-12 md:pt-32 md:pb-16">
         <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-5 md:px-8">
           <div className="max-w-2xl">
             <h1 className="font-serif text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-[#F5F4F0] text-balance">
@@ -30,21 +30,25 @@ export function BandPage({ config }: BandPageProps) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center mb-16 md:mb-20">
             <div className="lg:col-span-6">
               <p className="text-base sm:text-lg leading-relaxed text-[#D4D2CC] max-w-[60ch] text-pretty">
-                Grupo Consecuencia reúne a músicos en vivo con una propuesta bailable pensada para
-                bailes, casamientos, festivales y eventos privados en todo Uruguay. Dos voces al
-                frente, base sólida de teclado y bajo, y doble percusión para sostener el ritmo de
-                principio a fin.
+                {config.band.bio}
               </p>
             </div>
 
             <div className="lg:col-span-6 flex justify-center lg:justify-end">
-              <div className="card-editorial w-full max-w-md lg:max-w-lg overflow-hidden rounded-2xl aspect-[3/4] bg-[#161619]">
-                <img
-                  src={REAL_MEDIA.bandGroupPhoto}
-                  alt="Formación de Grupo Consecuencia con vestuario bordo"
-                  className="h-full w-full object-cover object-center"
-                />
-              </div>
+              {config.band.groupPhoto ? (
+                <div className="card-editorial w-full max-w-md lg:max-w-lg overflow-hidden rounded-2xl aspect-[3/4] bg-[#161619]">
+                  <img
+                    src={config.band.groupPhoto}
+                    alt="Formación de Grupo Consecuencia con vestuario bordo"
+                    decoding="async"
+                    className="h-full w-full object-cover object-center"
+                  />
+                </div>
+              ) : (
+                <div className="card-editorial w-full max-w-md lg:max-w-lg overflow-hidden rounded-2xl">
+                  <ImagePlaceholder className="aspect-[3/4] w-full" />
+                </div>
+              )}
             </div>
           </div>
 

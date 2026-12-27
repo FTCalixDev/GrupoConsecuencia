@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import { ArrowUpRight, Check, Copy, Info, MessageCircle } from 'lucide-react';
 import type { SiteConfig } from '../../types/site';
-import { EVENT_TYPES, REAL_MEDIA } from '../../data/bandData';
+import { EVENT_TYPES } from '../../data/bandData';
 import { construirMensajeContratacion, construirUrlWhatsApp } from '../../utils/siteLogic';
 import { WindowBand } from '../WindowBand';
 
@@ -56,7 +56,7 @@ export function BookingPage({ config }: BookingPageProps) {
 
   return (
     <div className="min-h-[calc(100svh-72px)] bg-[#0E0E10] animate-page-enter">
-      <WindowBand bgImage={REAL_MEDIA.liveVocalsKeys} bgPosition="center 28%" className="pt-24 pb-12 md:pt-32 md:pb-16">
+      <WindowBand priority bgImage={config.backgrounds.bookingHeader} bgPosition="center 28%" className="pt-24 pb-12 md:pt-32 md:pb-16">
         <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-5 md:px-8">
           <div className="max-w-2xl">
             <h1 className="font-serif text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-[#F5F4F0] text-balance">
@@ -79,7 +79,7 @@ export function BookingPage({ config }: BookingPageProps) {
             <div className="mt-6 flex items-start gap-3 rounded-xl border border-white/[0.1] bg-[#161619] p-4 text-sm text-[#D4D2CC]">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#C8A96A]" aria-hidden="true" />
               <p className="leading-relaxed">
-                Este contacto es exclusivo para contrataciones de eventos y shows en vivo. No se realizan reservas ni venta de entradas por esta vía.
+                {contact.bookingNotice}
               </p>
             </div>
 

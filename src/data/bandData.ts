@@ -5,12 +5,14 @@ import type { BandMember, GalleryItem } from '../types/site';
  */
 export const REAL_MEDIA = {
   logo: '/assets/aistudio/image_ec2b6266.png',
-  heroVideo: '/assets/aistudio/WhatsApp_Video_2026-12-26_at_11.41.04_PM__1__496bf4a3.mp4',
-  bandGroupPhoto: '/assets/aistudio/image_97badb24.png',
-  liveVocalsSide: '/assets/aistudio/image_300bdec2.png',
-  liveVocalsKeys: '/assets/aistudio/image_5a5e827a.png',
-  backstageTrio: '/assets/aistudio/image_22565e45.png',
-  stageFourMembers: '/assets/aistudio/image_14248ff0.png',
+  heroVideo: '/assets/aistudio/hero-bg.mp4',
+  heroVideoMobile: '/assets/aistudio/hero-mobile.mp4',
+  heroPoster: '/assets/aistudio/hero-poster.webp',
+  bandGroupPhoto: '/assets/aistudio/band-group.webp',
+  liveVocalsSide: '/assets/aistudio/live-vocals-side.webp',
+  liveVocalsKeys: '/assets/aistudio/live-vocals-keys.webp',
+  backstageTrio: '/assets/aistudio/backstage-trio.webp',
+  stageFourMembers: '/assets/aistudio/stage-four.webp',
 } as const;
 
 /**
