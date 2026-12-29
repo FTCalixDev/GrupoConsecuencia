@@ -1,5 +1,5 @@
-import type { BandMember, GalleryItem, PageId, SiteConfig } from '../types/site';
-import { BAND_MEMBERS, LIVE_GALLERY, REAL_MEDIA } from '../data/bandData';
+import type { BandMember, GalleryItem, PageId, SiteConfig, YouTubeVideo } from '../types/site';
+import { BAND_MEMBERS, LIVE_GALLERY, REAL_MEDIA, YOUTUBE_VIDEOS } from '../data/bandData';
 
 export const STORAGE_KEY = 'grupo_consecuencia_admin_v2';
 export const ADMIN_PASS_DEFAULT = 'consecuencia2026';
@@ -68,6 +68,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   },
   members: BAND_MEMBERS.map((member) => ({ ...member })),
   gallery: LIVE_GALLERY.map((item) => ({ ...item })),
+  videos: YOUTUBE_VIDEOS.map((video) => ({ ...video })),
 };
 
 export function parsePageFromHash(hash: string): PageId {
@@ -153,6 +154,75 @@ function normalizarGaleria(raw: unknown): GalleryItem[] {
   return normalized.length > 0
     ? normalized
     : DEFAULT_SITE_CONFIG.gallery.map((g) => ({ ...g }));
+}
+
+export function extraerIdYouTube(raw: string | undefined): string | null {
+  if (typeof raw !== 'string') return null;
+  const clean = raw.trim();
+  if (!clean) return null;
+  if (/^[A-Za-z0-9_-]{11}$/.test(clean)) return clean;
+
+  const patterns = [
+    /[?&]v=([A-Za-z0-9_-]{11})/,
+    /youtu\.be\/([A-Za-z0-9_-]{11})/,
+    /youtube\.com\/embed\/([A-Za-z0-9_-]{11})/,
+    /youtube\.com\/shorts\/([A-Za-z0-9_-]{11})/,
+    /youtube\.com\/live\/([A-Za-z0-9_-]{11})/,
+  ];
+
+  for (const re of patterns) {
+    const match = clean.match(re);
+    if (match?.[1]) return match[1];
+  }
+  return null;
+}
+
+export function construirUrlEmbedYouTube(videoId: string, autoplay = true): string {
+  const safeId = extraerIdYouTube(videoId) ?? '';
+  if (!safeId) return '';
+  const params = new URLSearchParams({
+    rel: '0',
+    modestbranding: '1',
+    autoplay: autoplay ? '1' : '0',
+  });
+  return `https://www.youtube.com/embed/${safeId}?${params.toString()}`;
+}
+
+export function construirUrlWatchYouTube(videoId: string): string {
+  const safeId = extraerIdYouTube(videoId) ?? '';
+  if (!safeId) return DEFAULT_SITE_CONFIG.contact.youtube;
+  return `https://www.youtube.com/watch?v=${safeId}`;
+}
+
+export function construirMiniaturaYouTube(videoId: string, highRes = false): string {
+  const safeId = extraerIdYouTube(videoId) ?? '';
+  if (!safeId) return '';
+  return `https://i.ytimg.com/vi/${safeId}/${highRes ? 'maxresdefault' : 'mqdefault'}.jpg`;
+}
+
+function normalizarVideos(raw: unknown): YouTubeVideo[] {
+  if (!Array.isArray(raw) || raw.length === 0) {
+    return DEFAULT_SITE_CONFIG.videos.map((v) => ({ ...v }));
+  }
+
+  const normalized: YouTubeVideo[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const rec = item as Record<string, unknown>;
+    const id = extraerIdYouTube(String(rec.id ?? ''));
+    if (!id) continue;
+    normalized.push({
+      id,
+      title: String(rec.title ?? '').trim() || 'Video de Grupo Consecuencia',
+      duration: String(rec.duration ?? '').trim() || 'YouTube',
+      tag: String(rec.tag ?? '').trim() || 'Video',
+      hasMaxRes: typeof rec.hasMaxRes === 'boolean' ? rec.hasMaxRes : false,
+    });
+  }
+
+  return normalized.length > 0
+    ? normalized
+    : DEFAULT_SITE_CONFIG.videos.map((v) => ({ ...v }));
 }
 
 function normalizarFondo(val: unknown, fallback: string | null): string | null {
@@ -274,6 +344,7 @@ export function mergeConDefecto(raw: unknown): SiteConfig {
     },
     members: normalizarIntegrantes(src.members),
     gallery: normalizarGaleria(src.gallery),
+    videos: normalizarVideos(src.videos),
   };
 }
 

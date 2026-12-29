@@ -36,17 +36,17 @@ export function BandPage({ config }: BandPageProps) {
 
             <div className="lg:col-span-6 flex justify-center lg:justify-end">
               {config.band.groupPhoto ? (
-                <div className="card-editorial w-full max-w-md lg:max-w-lg overflow-hidden rounded-2xl aspect-[3/4] bg-[#161619]">
+                <div className="card-editorial w-full max-w-md lg:max-w-lg overflow-hidden rounded-2xl aspect-[4/5] bg-[#161619]">
                   <img
                     src={config.band.groupPhoto}
-                    alt="Formación de Grupo Consecuencia con vestuario bordo"
+                    alt="Formación oficial de Grupo Consecuencia frente al logo dorado"
                     decoding="async"
-                    className="h-full w-full object-cover object-center"
+                    className="h-full w-full object-cover object-top"
                   />
                 </div>
               ) : (
                 <div className="card-editorial w-full max-w-md lg:max-w-lg overflow-hidden rounded-2xl">
-                  <ImagePlaceholder className="aspect-[3/4] w-full" />
+                  <ImagePlaceholder className="aspect-[4/5] w-full" />
                 </div>
               )}
             </div>

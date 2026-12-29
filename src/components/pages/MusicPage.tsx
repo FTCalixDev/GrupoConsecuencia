@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Facebook, Instagram, X, Youtube } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Facebook, Instagram, Play, X, Youtube } from 'lucide-react';
 import type { SiteConfig } from '../../types/site';
-import { YOUTUBE_SLOTS } from '../../data/bandData';
+import {
+  construirMiniaturaYouTube,
+  construirUrlEmbedYouTube,
+  construirUrlWatchYouTube,
+} from '../../utils/siteLogic';
 import { ImagePlaceholder } from '../ImagePlaceholder';
 import { WindowBand } from '../WindowBand';
 
@@ -10,9 +14,20 @@ interface MusicPageProps {
 }
 
 export function MusicPage({ config }: MusicPageProps) {
-  const { contact, gallery } = config;
+  const { contact, gallery, videos } = config;
   const realPhotos = gallery.filter((item) => item.src !== null);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [activeVideoId, setActiveVideoId] = useState<string>(videos[0]?.id ?? '');
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  const activeVideo = videos.find((v) => v.id === activeVideoId) ?? videos[0];
+
+  useEffect(() => {
+    if (videos.length > 0 && !videos.some((v) => v.id === activeVideoId)) {
+      setActiveVideoId(videos[0].id);
+      setIsPlaying(false);
+    }
+  }, [videos, activeVideoId]);
 
   useEffect(() => {
     if (lightboxIdx === null) return;
@@ -54,32 +69,144 @@ export function MusicPage({ config }: MusicPageProps) {
 
       <section aria-label="Música y Redes" className="relative z-20 bg-[#0E0E10] border-t border-white/5 py-12 md:py-20">
         <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-5 md:px-8 space-y-16 md:space-y-20">
-          {/* Videos de YouTube */}
-          <div>
+          {/* Reproductor oficial de YouTube + lista de canciones */}
+          {activeVideo && (
+            <div className="space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-5 border-b border-white/[0.08]">
+                <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#F5F4F0]">
+                  Canciones y shows en vivo
+                </h2>
+                <p className="text-sm text-[#9E9E9E] tabular-nums">
+                  {videos.length} videos oficiales · Reproducción directa desde YouTube
+                </p>
+              </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {YOUTUBE_SLOTS.map((slot) => (
-              <div key={slot.id} className="card-editorial overflow-hidden rounded-2xl flex flex-col">
-                <ImagePlaceholder className="aspect-video w-full" />
-                <div className="p-5 flex items-center justify-between gap-4">
-                  <div>
-                    <h2 className="font-serif text-xl font-semibold text-[#F5F4F0]">{slot.title}</h2>
-                    <p className="mt-1 text-sm text-[#9E9E9E]">{slot.subtitle}</p>
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                {/* Reproductor principal 16:9 */}
+                <div className="lg:col-span-8 card-editorial overflow-hidden rounded-2xl">
+                  <div className="relative aspect-video w-full bg-[#0E0E10]">
+                    {isPlaying ? (
+                      <iframe
+                        key={activeVideo.id}
+                        src={construirUrlEmbedYouTube(activeVideo.id, true)}
+                        title={activeVideo.title}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        allowFullScreen
+                        className="absolute inset-0 h-full w-full border-0"
+                      />
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setIsPlaying(true)}
+                        aria-label={`Reproducir ${activeVideo.title}`}
+                        className="group relative block h-full w-full cursor-pointer text-left"
+                      >
+                        <img
+                          src={construirMiniaturaYouTube(activeVideo.id, Boolean(activeVideo.hasMaxRes))}
+                          alt={`Portada de ${activeVideo.title}`}
+                          onError={(e) => {
+                            const fallback = construirMiniaturaYouTube(activeVideo.id, false);
+                            if (e.currentTarget.src !== fallback) {
+                              e.currentTarget.src = fallback;
+                            }
+                          }}
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-0 bg-black/35 transition-colors duration-300 group-hover:bg-black/20 flex items-center justify-center"
+                        >
+                          <span className="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full border border-[#C8A96A]/80 bg-[#0E0E10]/80 text-[#C8A96A] transition-transform duration-300 group-hover:scale-105">
+                            <Play className="h-7 w-7 sm:h-8 sm:w-8 fill-[#C8A96A] ml-1" aria-hidden="true" />
+                          </span>
+                        </span>
+                      </button>
+                    )}
                   </div>
-                  <a
-                    href={contact.youtube}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Ver ${slot.title} en YouTube`}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 text-[#C8A96A] hover:border-[#C8A96A] transition-colors"
-                  >
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </a>
+
+                  <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-white/[0.08]">
+                    <div className="min-w-0">
+                      <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#F5F4F0] leading-tight">
+                        {activeVideo.title}
+                      </h3>
+                      <p className="mt-1 text-sm text-[#9E9E9E] tabular-nums">
+                        {activeVideo.tag} · {activeVideo.duration} · Grupo Consecuencia
+                      </p>
+                    </div>
+                    <a
+                      href={construirUrlWatchYouTube(activeVideo.id)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full border border-white/15 px-4 text-sm font-medium text-[#F5F4F0] hover:border-[#C8A96A] hover:text-[#C8A96A] transition-colors whitespace-nowrap"
+                    >
+                      <Youtube className="h-4 w-4 text-[#C8A96A]" aria-hidden="true" />
+                      <span>Ver en YouTube</span>
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  </div>
+                </div>
+
+                {/* Lista interactiva de canciones y shows */}
+                <div
+                  role="listbox"
+                  aria-label="Lista de videos de Grupo Consecuencia"
+                  className="lg:col-span-4 card-editorial rounded-2xl p-3 flex flex-col gap-1.5 max-h-[430px] lg:max-h-[540px] overflow-y-auto"
+                >
+                  {videos.map((video) => {
+                    const selected = video.id === activeVideo.id;
+                    return (
+                      <button
+                        key={video.id}
+                        type="button"
+                        role="option"
+                        aria-selected={selected}
+                        onClick={() => {
+                          setActiveVideoId(video.id);
+                          setIsPlaying(true);
+                        }}
+                        className={`flex items-center gap-3 rounded-xl p-2 text-left transition-colors cursor-pointer ${
+                          selected
+                            ? 'bg-[#C8A96A]/15 border border-[#C8A96A]/55'
+                            : 'border border-transparent hover:bg-white/[0.04] hover:border-white/10'
+                        }`}
+                      >
+                        <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded-lg bg-[#0E0E10]">
+                          <img
+                            src={construirMiniaturaYouTube(video.id, false)}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover"
+                          />
+                          {selected && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute inset-0 bg-black/40 flex items-center justify-center"
+                            >
+                              <Play className="h-4 w-4 fill-[#C8A96A] text-[#C8A96A]" aria-hidden="true" />
+                            </span>
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p
+                            className={`text-sm font-medium leading-snug line-clamp-2 ${
+                              selected ? 'text-[#C8A96A]' : 'text-[#F5F4F0]'
+                            }`}
+                          >
+                            {video.title}
+                          </p>
+                          <p className="mt-0.5 text-xs text-[#9E9E9E] tabular-nums">
+                            {video.tag} · {video.duration}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
+            </div>
+          )}
 
         {/* Galería en vivo */}
         <div>
@@ -114,7 +241,13 @@ export function MusicPage({ config }: MusicPageProps) {
                       alt={item.alt}
                       loading="lazy"
                       decoding="async"
-                      className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+                      className={`h-full w-full object-cover ${
+                        item.id === 'foto-1' || item.id === 'foto-2'
+                          ? 'object-[center_48%]'
+                          : item.id === 'foto-5'
+                            ? 'object-top'
+                            : 'object-[center_20%]'
+                      } transition-transform duration-300 group-hover:scale-[1.03]`}
                     />
                   </div>
                 </button>

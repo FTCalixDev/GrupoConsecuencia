@@ -1,4 +1,4 @@
-import type { BandMember, GalleryItem } from '../types/site';
+import type { BandMember, GalleryItem, YouTubeVideo } from '../types/site';
 
 /**
  * Medios reales subidos por el usuario (cero imágenes generadas por IA).
@@ -8,17 +8,24 @@ export const REAL_MEDIA = {
   heroVideo: '/assets/aistudio/hero-bg.mp4',
   heroVideoMobile: '/assets/aistudio/hero-mobile.mp4',
   heroPoster: '/assets/aistudio/hero-poster.webp',
-  bandGroupPhoto: '/assets/aistudio/band-group.webp',
+  bandGroupPhoto: '/assets/aistudio/band-group-logo.webp',
   liveVocalsSide: '/assets/aistudio/live-vocals-side.webp',
   liveVocalsKeys: '/assets/aistudio/live-vocals-keys.webp',
   backstageTrio: '/assets/aistudio/backstage-trio.webp',
   stageFourMembers: '/assets/aistudio/stage-four.webp',
+  galleryBlueShirts: '/assets/aistudio/gallery-blue-shirts.webp',
+  galleryPatriciaCloseup: '/assets/aistudio/gallery-patricia-closeup.webp',
+  galleryDiegoKeys: '/assets/aistudio/gallery-diego-keys.webp',
+  memberPatricia: '/assets/aistudio/member-patricia.webp',
+  memberMartin: '/assets/aistudio/member-martin.webp',
+  memberDiego: '/assets/aistudio/member-diego.webp',
+  memberLuciano: '/assets/aistudio/member-luciano.webp',
+  memberGabriel: '/assets/aistudio/member-gabriel.webp',
+  memberRodrigo: '/assets/aistudio/member-rodrigo.webp',
 } as const;
 
 /**
- * Los 6 integrantes actuales.
- * Se mantiene imageUrl: null para mostrar únicamente el recuadro gris
- * neutro "Añadir imagen" hasta cargar el retrato individual de cada músico.
+ * Los 6 integrantes actuales con retratos recortados de la sesión oficial.
  */
 export const BAND_MEMBERS: BandMember[] = [
   {
@@ -27,7 +34,7 @@ export const BAND_MEMBERS: BandMember[] = [
     role: 'Vocalista',
     description:
       'Voz principal y presencia en el frente del escenario. Conecta con la pista desde el primer tema hasta el cierre.',
-    imageUrl: null,
+    imageUrl: REAL_MEDIA.memberPatricia,
   },
   {
     id: 'martin-perez',
@@ -35,7 +42,7 @@ export const BAND_MEMBERS: BandMember[] = [
     role: 'Vocalista',
     description:
       'Alterna voces y animación para sostener la energía del baile. Aporta frescura y cercanía en cada presentación.',
-    imageUrl: null,
+    imageUrl: REAL_MEDIA.memberMartin,
   },
   {
     id: 'diego-gomez',
@@ -43,7 +50,7 @@ export const BAND_MEMBERS: BandMember[] = [
     role: 'Tecladista',
     description:
       'Marca los arreglos, melodías y climas característicos de la banda. Da identidad moderna al repertorio tropical.',
-    imageUrl: null,
+    imageUrl: REAL_MEDIA.memberDiego,
   },
   {
     id: 'luciano-murillo',
@@ -51,7 +58,7 @@ export const BAND_MEMBERS: BandMember[] = [
     role: 'Bajista',
     description:
       'Sostiene la base rítmica y el peso grave de cada enganchado. Empuja el pulso bailable en toda la noche.',
-    imageUrl: null,
+    imageUrl: REAL_MEDIA.memberLuciano,
   },
   {
     id: 'gabriel-sosa',
@@ -59,7 +66,7 @@ export const BAND_MEMBERS: BandMember[] = [
     role: 'Percusión',
     description:
       'Construye el golpe tropical y los cortes precisos en directo. Mantiene viva la cadencia en cada cambio de ritmo.',
-    imageUrl: null,
+    imageUrl: REAL_MEDIA.memberGabriel,
   },
   {
     id: 'rodrigo-tiscornia',
@@ -67,13 +74,12 @@ export const BAND_MEMBERS: BandMember[] = [
     role: 'Percusión',
     description:
       'Completa la doble percusión con potencia y dinamismo en escenario. Suma brillo y movimiento en cada cierre.',
-    imageUrl: null,
+    imageUrl: REAL_MEDIA.memberRodrigo,
   },
 ];
 
 /**
- * Galería en vivo con las fotos reales enviadas por el usuario
- * más un espacio gris "Añadir imagen" listo para nuevas fechas.
+ * Galería en vivo completa con las fotos reales de la banda.
  */
 export const LIVE_GALLERY: GalleryItem[] = [
   {
@@ -103,29 +109,96 @@ export const LIVE_GALLERY: GalleryItem[] = [
   {
     id: 'foto-5',
     src: REAL_MEDIA.bandGroupPhoto,
-    alt: 'Foto grupal oficial de Grupo Consecuencia con vestuario bordo',
-    caption: 'Formación completa de Grupo Consecuencia',
+    alt: 'Foto grupal oficial de Grupo Consecuencia frente al logo dorado',
+    caption: 'Formación oficial · Grupo Consecuencia',
   },
   {
     id: 'foto-6',
-    src: null,
-    alt: 'Espacio reservado para nueva fotografía en vivo',
-    caption: 'Espacio listo para próxima fecha',
+    src: REAL_MEDIA.galleryBlueShirts,
+    alt: 'Integrantes de Grupo Consecuencia en reunión de banda con camisas azul marino',
+    caption: 'Sesión de banda · Maldonado',
   },
 ];
 
-export const YOUTUBE_SLOTS = [
+export const YOUTUBE_VIDEOS: YouTubeVideo[] = [
   {
-    id: 'yt-1',
-    title: 'Sesión en vivo · Cumbia y tropical',
-    subtitle: 'Espacio reservado para incrustar video oficial desde @GrupoCONSECUENCIAMaldonado',
+    id: '9E5pS7njlNw',
+    title: 'Hacer el amor con otro',
+    duration: '4:25',
+    tag: 'Tema oficial',
+    hasMaxRes: true,
   },
   {
-    id: 'yt-2',
-    title: 'Enganchados en escenario',
-    subtitle: 'Espacio reservado para incrustar video oficial desde @GrupoCONSECUENCIAMaldonado',
+    id: '7rjP5ogB3UY',
+    title: 'Si antes te hubiera conocido',
+    duration: '2:54',
+    tag: 'Cover cumbia',
+    hasMaxRes: true,
   },
-] as const;
+  {
+    id: 'Ap_82mezuwk',
+    title: 'Enganchados en vivo en Piriápolis',
+    duration: '6:11',
+    tag: 'En vivo',
+    hasMaxRes: true,
+  },
+  {
+    id: 'OlsZmOc07ng',
+    title: 'Toque en vivo · 10° Aniversario La Capuera',
+    duration: '39:05',
+    tag: 'Show completo',
+    hasMaxRes: true,
+  },
+  {
+    id: '47r8nw1pHpo',
+    title: 'Dime quién',
+    duration: '3:34',
+    tag: 'Tema oficial',
+    hasMaxRes: true,
+  },
+  {
+    id: 'mKa7zh7Hc3c',
+    title: 'Pienso en ti',
+    duration: '3:17',
+    tag: 'En vivo',
+    hasMaxRes: true,
+  },
+  {
+    id: 'DxVrqBnW1qw',
+    title: 'Por el contrario',
+    duration: '3:06',
+    tag: 'Videoclip',
+    hasMaxRes: true,
+  },
+  {
+    id: 'oDAbhHeSIyY',
+    title: 'La bifurcada',
+    duration: '3:30',
+    tag: 'Versión cumbia',
+    hasMaxRes: true,
+  },
+  {
+    id: 'BAysdrViQUg',
+    title: 'Ni contigo, ni sin ti',
+    duration: '4:12',
+    tag: 'Cover cumbia',
+    hasMaxRes: false,
+  },
+  {
+    id: 'xKJHN-0BCBc',
+    title: 'Por el contrario',
+    duration: '3:05',
+    tag: 'En vivo',
+    hasMaxRes: true,
+  },
+  {
+    id: 'loVJ_0gnXR4',
+    title: 'Dime quién · Maldonado',
+    duration: '3:39',
+    tag: 'En vivo',
+    hasMaxRes: false,
+  },
+];
 
 export const EVENT_TYPES = [
   'Baile',

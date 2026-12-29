@@ -8,6 +8,9 @@ import {
   construirEmbedGoogleMaps,
   construirMensajeContratacion,
   construirUrlWhatsApp,
+  extraerIdYouTube,
+  construirUrlEmbedYouTube,
+  construirUrlWatchYouTube,
   formatDateUy,
   mergeConDefecto,
   DEFAULT_SITE_CONFIG,
@@ -121,4 +124,36 @@ test('mergeConDefecto preserves edited members, hero texts, backgrounds, and gal
   assert.equal(empty.members.length, 6);
   assert.equal(empty.members[0].name, 'Patricia Pérez');
   assert.equal(empty.gallery.length, DEFAULT_SITE_CONFIG.gallery.length);
+  assert.equal(empty.videos.length, 11);
+});
+
+test('extraerIdYouTube parses IDs from watch, youtu.be, shorts, embed, and raw IDs', () => {
+  assert.equal(extraerIdYouTube('9E5pS7njlNw'), '9E5pS7njlNw');
+  assert.equal(extraerIdYouTube('https://www.youtube.com/watch?v=9E5pS7njlNw&t=12s'), '9E5pS7njlNw');
+  assert.equal(extraerIdYouTube('https://youtu.be/7rjP5ogB3UY?si=abc'), '7rjP5ogB3UY');
+  assert.equal(extraerIdYouTube('https://www.youtube.com/shorts/Ap_82mezuwk'), 'Ap_82mezuwk');
+  assert.equal(extraerIdYouTube('https://www.youtube.com/embed/47r8nw1pHpo'), '47r8nw1pHpo');
+  assert.equal(extraerIdYouTube('https://evil.example/video'), null);
+  assert.equal(extraerIdYouTube(''), null);
+
+  assert.equal(
+    construirUrlEmbedYouTube('9E5pS7njlNw', true),
+    'https://www.youtube.com/embed/9E5pS7njlNw?rel=0&modestbranding=1&autoplay=1'
+  );
+  assert.equal(
+    construirUrlWatchYouTube('9E5pS7njlNw'),
+    'https://www.youtube.com/watch?v=9E5pS7njlNw'
+  );
+});
+
+test('mergeConDefecto normalizes custom videos and filters invalid IDs', () => {
+  const merged = mergeConDefecto({
+    videos: [
+      { id: 'https://youtu.be/9E5pS7njlNw', title: 'Tema 1', duration: '4:25', tag: 'Oficial' },
+      { id: 'invalido', title: 'Inválido' },
+    ],
+  });
+  assert.equal(merged.videos.length, 1);
+  assert.equal(merged.videos[0].id, '9E5pS7njlNw');
+  assert.equal(merged.videos[0].title, 'Tema 1');
 });

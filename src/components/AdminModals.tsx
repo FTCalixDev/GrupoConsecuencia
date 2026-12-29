@@ -16,6 +16,7 @@ import {
   ADMIN_PASS_DEFAULT,
   DEFAULT_SITE_CONFIG,
   crearIdIntegrante,
+  extraerIdYouTube,
 } from '../utils/siteLogic';
 import { AdminImageField } from './AdminImageField';
 
@@ -139,6 +140,11 @@ export function AdminPanelDrawer({ open, config, onClose, onSave }: AdminPanelDr
   const [feedback, setFeedback] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [saving, setSaving] = useState(false);
+  const [newVideoUrl, setNewVideoUrl] = useState('');
+  const [newVideoTitle, setNewVideoTitle] = useState('');
+  const [newVideoTag, setNewVideoTag] = useState('En vivo');
+  const [newVideoDuration, setNewVideoDuration] = useState('');
+  const [videoFormError, setVideoFormError] = useState('');
 
   useEffect(() => {
     if (open) {
@@ -270,6 +276,38 @@ export function AdminPanelDrawer({ open, config, onClose, onSave }: AdminPanelDr
     setDraft((prev) => ({
       ...prev,
       gallery: prev.gallery.length > 1 ? prev.gallery.filter((g) => g.id !== id) : prev.gallery,
+    }));
+  };
+
+  const handleAddVideo = () => {
+    const parsedId = extraerIdYouTube(newVideoUrl);
+    if (!parsedId) {
+      setVideoFormError('Pegá un enlace válido de YouTube (watch?v=, youtu.be/ o ID de 11 caracteres).');
+      return;
+    }
+    setVideoFormError('');
+    setDraft((prev) => ({
+      ...prev,
+      videos: [
+        {
+          id: parsedId,
+          title: newVideoTitle.trim() || 'Nuevo video de Grupo Consecuencia',
+          duration: newVideoDuration.trim() || 'YouTube',
+          tag: newVideoTag.trim() || 'Video',
+          hasMaxRes: false,
+        },
+        ...prev.videos.filter((v) => v.id !== parsedId),
+      ],
+    }));
+    setNewVideoUrl('');
+    setNewVideoTitle('');
+    setNewVideoDuration('');
+  };
+
+  const handleDeleteVideo = (id: string) => {
+    setDraft((prev) => ({
+      ...prev,
+      videos: prev.videos.length > 1 ? prev.videos.filter((v) => v.id !== id) : prev.videos,
     }));
   };
 
@@ -852,6 +890,94 @@ export function AdminPanelDrawer({ open, config, onClose, onSave }: AdminPanelDr
                           className="stage-input h-10 rounded-lg px-3 text-sm"
                         />
                       </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="border-b border-white/[0.08] pb-2">
+                  <h3 className="font-serif text-lg font-semibold text-[#C8A96A]">
+                    Videos de YouTube ({draft.videos.length})
+                  </h3>
+                  <p className="mt-0.5 text-xs text-[#9E9E9E]">
+                    Agregá cualquier enlace de su canal para que se reproduzca en la página y sume vistas en YouTube.
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-white/10 bg-[#0E0E10] p-4 space-y-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input
+                      type="text"
+                      aria-label="Enlace o ID de YouTube"
+                      placeholder="https://www.youtube.com/watch?v=..."
+                      value={newVideoUrl}
+                      onChange={(e) => setNewVideoUrl(e.target.value)}
+                      className="stage-input h-10 rounded-lg px-3 text-sm sm:col-span-2"
+                    />
+                    <input
+                      type="text"
+                      aria-label="Título del video"
+                      placeholder="Título de la canción o show"
+                      value={newVideoTitle}
+                      onChange={(e) => setNewVideoTitle(e.target.value)}
+                      className="stage-input h-10 rounded-lg px-3 text-sm"
+                    />
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        aria-label="Categoría del video"
+                        placeholder="En vivo"
+                        value={newVideoTag}
+                        onChange={(e) => setNewVideoTag(e.target.value)}
+                        className="stage-input h-10 rounded-lg px-3 text-sm"
+                      />
+                      <input
+                        type="text"
+                        aria-label="Duración"
+                        placeholder="3:45"
+                        value={newVideoDuration}
+                        onChange={(e) => setNewVideoDuration(e.target.value)}
+                        className="stage-input h-10 rounded-lg px-3 text-sm tabular-nums"
+                      />
+                    </div>
+                  </div>
+                  {videoFormError && (
+                    <p className="text-xs text-[#F87171]" role="alert">
+                      {videoFormError}
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleAddVideo}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#C8A96A]/50 bg-[#7A1C2B]/25 px-3.5 text-xs font-medium text-[#F5F4F0] hover:border-[#C8A96A] cursor-pointer"
+                  >
+                    <Plus className="h-3.5 w-3.5 text-[#C8A96A]" aria-hidden="true" />
+                    <span>Agregar video</span>
+                  </button>
+                </div>
+
+                <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                  {draft.videos.map((video) => (
+                    <div
+                      key={video.id}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0E0E10] px-3.5 py-2.5"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-[#F5F4F0]">{video.title}</p>
+                        <p className="truncate text-xs text-[#9E9E9E] tabular-nums">
+                          {video.tag} · {video.duration} · {video.id}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={draft.videos.length <= 1}
+                        onClick={() => handleDeleteVideo(video.id)}
+                        aria-label={`Eliminar video ${video.title}`}
+                        className="inline-flex shrink-0 items-center gap-1 text-xs text-[#F87171] hover:underline disabled:opacity-40 cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
                     </div>
                   ))}
                 </div>

@@ -72,6 +72,14 @@ export interface GalleryItem {
   caption: string;
 }
 
+export interface YouTubeVideo {
+  id: string;
+  title: string;
+  duration: string;
+  tag: string;
+  hasMaxRes?: boolean;
+}
+
 export interface SiteConfig {
   hero: HeroConfig;
   band: BandInfo;
@@ -81,4 +89,5 @@ export interface SiteConfig {
   contact: ContactInfo;
   members: BandMember[];
   gallery: GalleryItem[];
+  videos: YouTubeVideo[];
 }
