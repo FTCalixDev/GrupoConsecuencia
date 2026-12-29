@@ -8,6 +8,8 @@ export const REAL_MEDIA = {
   heroVideo: '/assets/aistudio/hero-bg.mp4',
   heroVideoMobile: '/assets/aistudio/hero-mobile.mp4',
   heroPoster: '/assets/aistudio/hero-poster.webp',
+  introVideo: '/assets/aistudio/intro-loader.mp4',
+  introPoster: '/assets/aistudio/intro-loader-poster.webp',
   bandGroupPhoto: '/assets/aistudio/band-group-logo.webp',
   liveVocalsSide: '/assets/aistudio/live-vocals-side.webp',
   liveVocalsKeys: '/assets/aistudio/live-vocals-keys.webp',

@@ -15,6 +15,7 @@ import { NextShowPage } from './components/pages/NextShowPage';
 import { BandPage } from './components/pages/BandPage';
 import { MusicPage } from './components/pages/MusicPage';
 import { BookingPage } from './components/pages/BookingPage';
+import { LoadingScreen } from './components/LoadingScreen';
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<PageId>(() =>
@@ -23,6 +24,7 @@ export default function App() {
   const [config, setConfig] = useState<SiteConfig>(DEFAULT_SITE_CONFIG);
   const [authOpen, setAuthOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [showIntro, setShowIntro] = useState(true);
 
   const clickCountRef = useRef(0);
   const clickTimerRef = useRef<number | null>(null);
@@ -92,8 +94,13 @@ export default function App() {
     setConfig(saved);
   }, []);
 
+  const handleIntroComplete = useCallback(() => {
+    setShowIntro(false);
+  }, []);
+
   return (
     <div className="min-h-[100svh] flex flex-col bg-[#0E0E10] text-[#F5F4F0]">
+      {showIntro && <LoadingScreen onComplete={handleIntroComplete} />}
       <Navbar currentPage={currentPage} onNavigate={navigate} />
 
       <main className="flex-1">
